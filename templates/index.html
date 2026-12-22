@@ -1,0 +1,2919 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRONID — Three Realms. One Unbreakable System.</title>
+  <meta name="description" content="KRONID is an elite three-person software engineering collective: Zeus (Architecture), Poseidon (Infrastructure), and Hades (Foundation)." />
+
+  <!-- Typography: Cinzel (Monumental Display), Cormorant Garamond (Editorial Italic), Inter & Syne (UI/Geometric), JetBrains Mono (Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + ScrollTrigger + Lenis Smooth Scroll -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
+
+  <style>
+    /* ==========================================================================
+1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-void: #000000;
+      --bg-obsidian: #0A0A0C;
+      --bg-elevated: #0F0F13;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-bone: #F4F4F6;
+      --text-silver: #8A8A93;
+      --text-dim: #52525B;
+
+      /* Subtle Elemental Accents */
+      --accent-zeus: #E2C792;
+      --accent-poseidon: #64B5F6;
+      --accent-hades: #B84A4A;
+
+      --font-display: 'Cinzel', serif;
+      --font-editorial: 'Cormorant Garamond', serif;
+      --font-ui: 'Syne', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease-cinematic: cubic-bezier(0.19, 1, 0.22, 1);
+      --container-max: 1400px;
+      --gutter: clamp(1.25rem, 4vw, 4rem);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-void);
+      color: var(--text-bone);
+      font-family: var(--font-body);
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-bone);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    ::selection {
+      background: rgba(226, 199, 146, 0.22);
+      color: var(--text-bone);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body, a, button, input, textarea, select {
+        cursor: none;
+      }
+    }
+
+    /* ==========================================================================
+2. FILM GRAIN OVERLAY & CUSTOM MAGNETIC CURSOR
+       ========================================================================== */
+    .film-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 9000;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      animation: grainShift 0.6s steps(4) infinite;
+      will-change: transform;
+    }
+
+    @keyframes grainShift {
+      0% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-2%, 2%, 0); }
+      50% { transform: translate3d(2%, -1%, 0); }
+      75% { transform: translate3d(-1%, -2%, 0); }
+      100% { transform: translate3d(1%, 1%, 0); }
+    }
+
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate3d(-100px, -100px, 0);
+      will-change: transform, width, height, opacity;
+      transition: opacity 0.3s ease;
+    }
+
+    .cursor-dot {
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
+      margin-top: -2.5px;
+      border-radius: 50%;
+      background-color: var(--text-bone);
+    }
+
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 244, 246, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.35s var(--ease-cinematic),
+                  height 0.35s var(--ease-cinematic),
+                  margin 0.35s var(--ease-cinematic),
+                  border-color 0.35s ease,
+                  background-color 0.35s ease;
+    }
+
+    .cursor-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-bone);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.25s ease, transform 0.25s var(--ease-cinematic);
+      white-space: nowrap;
+    }
+
+    .cursor-ring.is-active {
+      width: 78px;
+      height: 78px;
+      margin-left: -39px;
+      margin-top: -39px;
+      background-color: rgba(10, 10, 12, 0.55);
+      backdrop-filter: blur(6px);
+      border-color: rgba(244, 244, 246, 0.55);
+    }
+
+    .cursor-ring.is-active .cursor-label {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .cursor-ring[data-accent="zeus"] { border-color: var(--accent-zeus); }
+    .cursor-ring[data-accent="poseidon"] { border-color: var(--accent-poseidon); }
+    .cursor-ring[data-accent="hades"] { border-color: var(--accent-hades); }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor-dot, .cursor-ring { display: none !important; }
+    }
+
+    /* ==========================================================================
+3. CINEMATIC PRELOADER
+       ========================================================================== */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: var(--bg-void);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preloader-curtain {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: var(--bg-void);
+      z-index: 1;
+    }
+    .preloader-curtain--top { top: 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .preloader-curtain--bottom { bottom: 0; border-top: 1px solid rgba(255,255,255,0.03); }
+
+    .preloader-content {
+      position: relative;
+      z-index: 2;
+      width: min(520px, 84vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .preloader-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-silver);
+      text-transform: uppercase;
+    }
+
+    .preloader-wordmark-wrap {
+      overflow: hidden;
+      padding: 0.25rem 0;
+    }
+
+    .preloader-wordmark {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 400;
+      letter-spacing: 0.65em;
+      text-indent: 0.65em;
+      color: var(--text-bone);
+      transform: translateY(105%);
+      will-change: transform, letter-spacing;
+    }
+
+    .preloader-track {
+      width: 100%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preloader-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.2), var(--text-bone));
+      will-change: width;
+    }
+
+    /* ==========================================================================
+4. FIXED MINIMAL NAVIGATION
+       ========================================================================== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 500;
+      padding: 1.5rem var(--gutter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      mix-blend-mode: difference;
+    }
+
+    .nav > * {
+      pointer-events: auto;
+    }
+
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.38em;
+      color: var(--text-bone);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .nav-brand-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-bone);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-silver);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 0.35rem 0;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--text-bone);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s var(--ease-cinematic);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-bone);
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .nav-cta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.65rem 1.25rem;
+      border: 1px solid var(--border-strong);
+      color: var(--text-bone);
+      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .nav-cta:hover {
+      background-color: var(--text-bone);
+      color: var(--bg-void);
+      border-color: var(--text-bone);
+    }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+    }
+
+    /* ==========================================================================
+5. LIVING HERO SECTION (100vh)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 680px;
+      background-color: var(--bg-void);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      perspective: 1400px;
+    }
+
+    /* Full image visible with extra bleed so parallax never reveals black edges */
+    .hero-stage {
+      position: absolute;
+      inset: 0%;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      transform-style: preserve-3d;
+      will-change: transform;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      filter: contrast(1.06) brightness(0.94);
+      user-select: none;
+      pointer-events: none;
+      display: block;
+      -webkit-mask-image:
+        radial-gradient(ellipse 88% 84% at 50% 48%, #000 64%, rgba(0, 0, 0, 0.55) 85%, transparent 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, #000 14%, #000 76%, transparent 98%);
+      mask-image:
+        radial-gradient(ellipse 88% 84% at 50% 48%, #000 64%, rgba(0, 0, 0, 0.55) 85%, transparent 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, #000 14%, #000 76%, transparent 98%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0.15) 62%, rgba(0, 0, 0, 0.92) 90%, #000000 100%),
+        radial-gradient(ellipse 85% 75% at 50% 42%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.85) 100%);
+    }
+
+    .hero-spotlight {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      background: radial-gradient(
+        480px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(244, 244, 246, 0.11),
+        rgba(244, 244, 246, 0.03) 38%,
+        rgba(0, 0, 0, 0) 70%
+      );
+      mix-blend-mode: screen;
+    }
+
+    .hero:hover .hero-spotlight {
+      opacity: 1;
+    }
+
+    .hero-zones {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+    }
+
+    .hero-zone {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 11rem;
+      transition: background 0.6s ease;
+    }
+
+    .hero-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.65s var(--ease-cinematic);
+      pointer-events: none;
+    }
+
+    .hero-zone[data-realm="poseidon"]::before {
+      background: radial-gradient(circle at 20% 45%, rgba(100, 181, 246, 0.09), transparent 62%);
+    }
+
+    .hero-zone[data-realm="zeus"]::before {
+      background: radial-gradient(circle at 50% 42%, rgba(226, 199, 146, 0.09), transparent 58%);
+    }
+
+    .hero-zone[data-realm="hades"]::before {
+      background: radial-gradient(circle at 80% 45%, rgba(184, 74, 74, 0.10), transparent 62%);
+    }
+
+    .hero-zone:hover::before {
+      opacity: 1;
+    }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 5;
+      pointer-events: none;
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--gutter) 2.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--text-silver);
+      margin-bottom: 0.9rem;
+      opacity: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 9.5vw, 8.2rem);
+      font-weight: 400;
+      line-height: 0.92;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      color: var(--text-bone);
+      text-shadow: 0 12px 48px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      display: inline-flex;
+    }
+
+    .hero-title .char {
+      display: inline-block;
+      transform: translateY(115%);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .hero-tagline {
+      margin-top: 1.15rem;
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: rgba(244, 244, 246, 0.82);
+      opacity: 0;
+    }
+
+    .hero-bar {
+      margin-top: 2.75rem;
+      width: 100%;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      pointer-events: auto;
+    }
+
+    .hero-realm-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      padding: 0.35rem 0;
+      opacity: 0.45;
+      transition: opacity 0.4s ease, transform 0.4s var(--ease-cinematic);
+      text-align: left;
+    }
+
+    .hero-realm-pill:nth-child(2) { align-items: center; text-align: center; }
+    .hero-realm-pill:nth-child(3) { align-items: flex-end; text-align: right; }
+
+    .hero-realm-pill.is-highlighted,
+    .hero-realm-pill:hover {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .hero-realm-pill .pill-index {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--text-silver);
+      transition: color 0.35s ease;
+    }
+
+    .hero-realm-pill .pill-name {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.24em;
+      color: var(--text-bone);
+    }
+
+    .hero-realm-pill .pill-role {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+    }
+
+    .hero-realm-pill[data-realm="zeus"].is-highlighted .pill-index,
+    .hero-realm-pill[data-realm="zeus"]:hover .pill-index { color: var(--accent-zeus); }
+    .hero-realm-pill[data-realm="poseidon"].is-highlighted .pill-index,
+    .hero-realm-pill[data-realm="poseidon"]:hover .pill-index { color: var(--accent-poseidon); }
+    .hero-realm-pill[data-realm="hades"].is-highlighted .pill-index,
+    .hero-realm-pill[data-realm="hades"]:hover .pill-index { color: var(--accent-hades); }
+
+    @media (max-width: 720px) {
+      .hero-image { object-position: center 15%; }
+      .hero-zones { display: none; }
+      .hero-bar { grid-template-columns: 1fr; gap: 0.75rem; margin-top: 1.75rem; }
+      .hero-realm-pill,
+      .hero-realm-pill:nth-child(2),
+      .hero-realm-pill:nth-child(3) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        opacity: 0.75;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        padding-bottom: 0.5rem;
+      }
+      .hero-realm-pill .pill-role { display: none; }
+    }
+
+    /* ==========================================================================
+6. SHARED SECTION UTILITIES
+       ========================================================================== */
+    .section-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: clamp(5rem, 11vh, 9.5rem) var(--gutter);
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--text-silver);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--border-strong);
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.6vw, 4rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0.08em;
+      color: var(--text-bone);
+    }
+
+    /* ==========================================================================
+7. THE THREE REALMS — FULL-SCREEN CANVAS STORYTELLING
+       ========================================================================== */
+    .realms-intro {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-void);
+    }
+
+    .realms-intro-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3rem;
+      align-items: end;
+    }
+
+    .realms-intro-copy {
+      font-size: clamp(1rem, 1.35vw, 1.15rem);
+      color: var(--text-silver);
+      font-weight: 300;
+      line-height: 1.8;
+      max-width: 540px;
+    }
+
+    @media (max-width: 900px) {
+      .realms-intro-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+    }
+
+    .realm-section {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      border-top: 1px solid var(--border-hairline);
+      overflow: hidden;
+      background-color: var(--bg-void);
+    }
+
+    /* Left-Edge Blurred Half-Profile Portrait (Dedicated Image Per Realm) */
+    .realm-profile-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: clamp(240px, 34vw, 520px);
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .realm-profile-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: left center;
+      filter: blur(1px) contrast(1.08) brightness(0.84);
+      transform: scale(1.08);
+      transform-origin: left center;
+      user-select: none;
+      will-change: transform;
+      -webkit-mask-image:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 50%, transparent 95%),
+        linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      mask-image:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 50%, transparent 95%),
+        linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+
+    .realm-profile-tint {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      mix-blend-mode: screen;
+    }
+
+    .realm-section[data-realm="zeus"] .realm-profile-tint {
+      background: radial-gradient(circle at 20% 45%, var(--accent-zeus), transparent 68%);
+    }
+
+    .realm-section[data-realm="poseidon"] .realm-profile-tint {
+      background: radial-gradient(circle at 20% 45%, var(--accent-poseidon), transparent 68%);
+    }
+
+    .realm-section[data-realm="hades"] .realm-profile-tint {
+      background: radial-gradient(circle at 20% 45%, var(--accent-hades), transparent 68%);
+    }
+
+    @media (max-width: 768px) {
+      .realm-profile-wrap {
+        width: 68vw;
+        opacity: 0.65;
+      }
+    }
+
+    .realm-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .realm-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 75% 50%, transparent 15%, rgba(0, 0, 0, 0.78) 88%);
+    }
+
+    .realm-inner {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: clamp(5rem, 10vh, 8rem) var(--gutter);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(2.5rem, 6vw, 6rem);
+      align-items: center;
+    }
+
+    .realm-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .realm-index .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .realm-section[data-realm="zeus"] .realm-index { color: var(--accent-zeus); }
+    .realm-section[data-realm="zeus"] .realm-index .dot { background: var(--accent-zeus); box-shadow: 0 0 12px var(--accent-zeus); }
+
+    .realm-section[data-realm="poseidon"] .realm-index { color: var(--accent-poseidon); }
+    .realm-section[data-realm="poseidon"] .realm-index .dot { background: var(--accent-poseidon); box-shadow: 0 0 12px var(--accent-poseidon); }
+
+    .realm-section[data-realm="hades"] .realm-index { color: var(--accent-hades); }
+    .realm-section[data-realm="hades"] .realm-index .dot { background: var(--accent-hades); box-shadow: 0 0 12px var(--accent-hades); }
+
+    .realm-name {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7vw, 6.2rem);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      line-height: 0.98;
+      color: var(--text-bone);
+    }
+
+    .realm-subtitle {
+      margin-top: 0.85rem;
+      font-family: var(--font-ui);
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-silver);
+    }
+
+    .realm-quote {
+      margin-top: 2.25rem;
+      padding-left: 1.5rem;
+      border-left: 1px solid var(--border-strong);
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+      line-height: 1.45;
+      color: rgba(244, 244, 246, 0.9);
+      max-width: 560px;
+    }
+
+    .realm-desc {
+      margin-top: 1.75rem;
+      font-size: 0.98rem;
+      line-height: 1.8;
+      color: var(--text-silver);
+      font-weight: 300;
+      max-width: 540px;
+    }
+
+    .realm-dossier {
+      background: rgba(10, 10, 12, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hairline);
+      padding: clamp(1.75rem, 3vw, 2.75rem);
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .dossier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .dossier-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.85rem;
+    }
+
+    .domain-list {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .domain-list li {
+      font-size: 0.92rem;
+      color: var(--text-bone);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-weight: 300;
+    }
+
+    .domain-list li span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .stack-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .stack-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-silver);
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .realm-section[data-realm="zeus"] .stack-tag:hover { border-color: rgba(226, 199, 146, 0.45); color: var(--accent-zeus); }
+    .realm-section[data-realm="poseidon"] .stack-tag:hover { border-color: rgba(100, 181, 246, 0.45); color: var(--accent-poseidon); }
+    .realm-section[data-realm="hades"] .stack-tag:hover { border-color: rgba(184, 74, 74, 0.5); color: var(--accent-hades); }
+
+    @media (max-width: 980px) {
+      .realm-inner { grid-template-columns: 1fr; }
+    }
+
+    /* ==========================================================================
+8. INTERACTIVE "UNIFIED COSMOS" ARCHITECTURE DIAGRAM
+       ========================================================================== */
+    .cosmos-section {
+      border-top: 1px solid var(--border-hairline);
+      background: linear-gradient(180deg, #000000 0%, #050507 50%, #000000 100%);
+      position: relative;
+    }
+
+    .cosmos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    .cosmos-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .cosmos-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 2.5rem;
+      align-items: stretch;
+    }
+
+    .cosmos-stage {
+      position: relative;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      min-height: 520px;
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .cosmos-packet-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cosmos-layer {
+      position: relative;
+      z-index: 2;
+      background: rgba(10, 10, 12, 0.86);
+      border: 1px solid var(--border-hairline);
+      padding: 1.5rem 1.75rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1.5rem;
+      transition: border-color 0.4s ease, transform 0.4s var(--ease-cinematic), background-color 0.4s ease;
+    }
+
+    .cosmos-layer:hover,
+    .cosmos-layer.is-selected {
+      transform: translateX(6px);
+      background: rgba(16, 16, 20, 0.94);
+    }
+
+    .cosmos-layer[data-layer="zeus"].is-selected,
+    .cosmos-layer[data-layer="zeus"]:hover {
+      border-color: rgba(226, 199, 146, 0.55);
+      box-shadow: 0 0 40px rgba(226, 199, 146, 0.06);
+    }
+
+    .cosmos-layer[data-layer="poseidon"].is-selected,
+    .cosmos-layer[data-layer="poseidon"]:hover {
+      border-color: rgba(100, 181, 246, 0.55);
+      box-shadow: 0 0 40px rgba(100, 181, 246, 0.06);
+    }
+
+    .cosmos-layer[data-layer="hades"].is-selected,
+    .cosmos-layer[data-layer="hades"]:hover {
+      border-color: rgba(184, 74, 74, 0.6);
+      box-shadow: 0 0 40px rgba(184, 74, 74, 0.07);
+    }
+
+    .layer-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-silver);
+    }
+
+    .cosmos-layer[data-layer="zeus"].is-selected .layer-badge { color: var(--accent-zeus); border-color: rgba(226, 199, 146, 0.4); }
+    .cosmos-layer[data-layer="poseidon"].is-selected .layer-badge { color: var(--accent-poseidon); border-color: rgba(100, 181, 246, 0.4); }
+    .cosmos-layer[data-layer="hades"].is-selected .layer-badge { color: var(--accent-hades); border-color: rgba(184, 74, 74, 0.45); }
+
+    .layer-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      letter-spacing: 0.14em;
+      color: var(--text-bone);
+    }
+
+    .layer-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-silver);
+      margin-top: 0.25rem;
+    }
+
+    .layer-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .layer-status-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .cosmos-layer[data-layer="zeus"].is-selected .layer-status-led { background: var(--accent-zeus); box-shadow: 0 0 10px var(--accent-zeus); }
+    .cosmos-layer[data-layer="poseidon"].is-selected .layer-status-led { background: var(--accent-poseidon); box-shadow: 0 0 10px var(--accent-poseidon); }
+    .cosmos-layer[data-layer="hades"].is-selected .layer-status-led { background: var(--accent-hades); box-shadow: 0 0 10px var(--accent-hades); }
+
+    .cosmos-inspector {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .inspector-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent-zeus);
+      margin-bottom: 0.75rem;
+      transition: color 0.3s ease;
+    }
+
+    .inspector-title {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      letter-spacing: 0.1em;
+      color: var(--text-bone);
+      margin-bottom: 1rem;
+    }
+
+    .inspector-desc {
+      font-size: 0.94rem;
+      line-height: 1.75;
+      color: var(--text-silver);
+      font-weight: 300;
+    }
+
+    .inspector-deps {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 1.5rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .dep-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .dep-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .dep-value {
+      font-size: 0.88rem;
+      color: var(--text-bone);
+      font-weight: 300;
+    }
+
+    .inspector-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 1.5rem;
+    }
+
+    .metric-box-val {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--text-bone);
+    }
+
+    .metric-box-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    @media (max-width: 980px) {
+      .cosmos-grid { grid-template-columns: 1fr; }
+      .cosmos-layer { grid-template-columns: 1fr; gap: 0.75rem; }
+      .cosmos-layer:hover, .cosmos-layer.is-selected { transform: none; }
+    }
+
+    /* ==========================================================================
+9. SELECTED CAPABILITIES / ASYMMETRIC BENTO PHILOSOPHY GRID
+       ========================================================================== */
+    .philosophy-section {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-void);
+    }
+
+    .bento-grid {
+      margin-top: 4rem;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.25rem;
+    }
+
+    .bento-card {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      padding: clamp(1.75rem, 3vw, 2.75rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s ease, background-color 0.4s ease;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .bento-card--wide { grid-column: span 7; }
+    .bento-card--narrow { grid-column: span 5; }
+    .bento-card--half { grid-column: span 6; }
+    .bento-card--full { grid-column: span 12; min-height: 180px; flex-direction: row; align-items: center; gap: 2rem; }
+
+    .bento-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--text-dim);
+      margin-bottom: 2.25rem;
+    }
+
+    .bento-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      letter-spacing: 0.08em;
+      color: var(--text-bone);
+      margin-bottom: 0.9rem;
+    }
+
+    .bento-copy {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text-silver);
+      font-weight: 300;
+      max-width: 520px;
+    }
+
+    .bento-stat-row {
+      display: flex;
+      gap: 3.5rem;
+      flex-wrap: wrap;
+    }
+
+    .bento-stat-num {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      color: var(--text-bone);
+      letter-spacing: 0.06em;
+    }
+
+    .bento-stat-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .bento-card--wide,
+      .bento-card--narrow,
+      .bento-card--half,
+      .bento-card--full {
+        grid-column: span 12;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* ==========================================================================
+10. MINIMALIST "SUMMON KRONID" FOOTER
+       ========================================================================== */
+    .footer {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-void);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .footer-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: clamp(6rem, 14vh, 11rem) var(--gutter) 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .footer-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-silver);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-headline {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6.5vw, 5.5rem);
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      line-height: 1.05;
+      color: var(--text-bone);
+      max-width: 900px;
+    }
+
+    .footer-sub {
+      margin-top: 1.5rem;
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+      color: var(--text-silver);
+      max-width: 560px;
+    }
+
+    .summon-btn-wrap {
+      margin-top: 3.5rem;
+    }
+
+    .summon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 1.25rem 2.75rem;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.02);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--text-bone);
+      overflow: hidden;
+      transition: border-color 0.4s ease, color 0.4s ease;
+    }
+
+    .summon-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--text-bone);
+      transform: translateY(101%);
+      transition: transform 0.45s var(--ease-cinematic);
+      z-index: 0;
+    }
+
+    .summon-btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .summon-btn:hover {
+      color: var(--bg-void);
+      border-color: var(--text-bone);
+    }
+
+    .summon-btn:hover::before {
+      transform: translateY(0%);
+    }
+
+    .footer-bottom {
+      margin-top: clamp(5rem, 10vh, 8rem);
+      width: 100%;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .status-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--text-silver);
+    }
+
+    .status-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+      animation: statusPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* ==========================================================================
+11. GLASSMORPHIC PROJECT INQUIRY MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 8000;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-cinematic);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: min(640px, 100%);
+      background: rgba(10, 10, 12, 0.94);
+      border: 1px solid var(--border-strong);
+      padding: clamp(1.75rem, 4vw, 3rem);
+      transform: translateY(28px) scale(0.98);
+      transition: transform 0.5s var(--ease-cinematic);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      letter-spacing: 0.14em;
+      color: var(--text-bone);
+    }
+
+    .modal-close {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-silver);
+      padding: 0.4rem 0.65rem;
+      border: 1px solid var(--border-hairline);
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .modal-close:hover {
+      border-color: var(--text-bone);
+      color: var(--text-bone);
+    }
+
+    .terminal-form {
+      display: grid;
+      gap: 1.35rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-field label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-silver);
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-hairline);
+      padding: 0.9rem 1rem;
+      color: var(--text-bone);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: rgba(244, 244, 246, 0.45);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .scope-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .scope-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.75rem 0.5rem;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-silver);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .scope-pill.is-active[data-scope="zeus"] { border-color: var(--accent-zeus); color: var(--accent-zeus); background: rgba(226, 199, 146, 0.06); }
+    .scope-pill.is-active[data-scope="poseidon"] { border-color: var(--accent-poseidon); color: var(--accent-poseidon); background: rgba(100, 181, 246, 0.06); }
+    .scope-pill.is-active[data-scope="hades"] { border-color: var(--accent-hades); color: var(--accent-hades); background: rgba(184, 74, 74, 0.08); }
+
+    .modal-submit {
+      margin-top: 0.5rem;
+      padding: 1rem 1.5rem;
+      background: var(--text-bone);
+      color: var(--bg-void);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-submit:hover {
+      opacity: 0.88;
+    }
+
+    .form-confirmation {
+      display: none;
+      padding: 2rem 0 0.5rem;
+      text-align: center;
+    }
+
+    .form-confirmation.is-visible {
+      display: block;
+    }
+
+    .form-confirmation p {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--accent-zeus);
+      margin-bottom: 0.75rem;
+    }
+
+    .form-confirmation span {
+      font-size: 0.92rem;
+      color: var(--text-silver);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden background soundtrack: no visible audio player -->
+  <audio id="backgroundMusic" autoplay loop preload="auto" playsinline aria-hidden="true">
+    <source src="{% static 'kronid.mp3' %}" type="audio/mpeg" />
+  </audio>
+
+  <!-- Tactile Animated Film Grain -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Magnetic Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
+    <span class="cursor-label" id="cursorLabel"></span>
+  </div>
+
+  <!-- ========================================================================
+       CINEMATIC PRELOADER
+       ======================================================================== -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-curtain preloader-curtain--top"></div>
+    <div class="preloader-curtain preloader-curtain--bottom"></div>
+    <div class="preloader-content">
+      <div class="preloader-meta">
+        <span id="preloaderCoords">37.9838° N // 23.7275° E</span>
+        <span id="preloaderPct">00%</span>
+      </div>
+      <div class="preloader-wordmark-wrap">
+        <div class="preloader-wordmark" id="preloaderWordmark">KRONID</div>
+      </div>
+      <div class="preloader-track">
+        <div class="preloader-bar" id="preloaderBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       FIXED NAVIGATION
+       ======================================================================== -->
+  <header class="nav">
+    <a href="#top" class="nav-brand magnetic" data-cursor="TOP">
+      <span class="nav-brand-dot"></span>
+      <span>KRONID</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a href="#realm-zeus" class="magnetic" data-cursor="SKY" data-cursor-accent="zeus">01 // Zeus</a>
+      <a href="#realm-poseidon" class="magnetic" data-cursor="SEA" data-cursor-accent="poseidon">02 // Poseidon</a>
+      <a href="#realm-hades" class="magnetic" data-cursor="DEPTH" data-cursor-accent="hades">03 // Hades</a>
+      <a href="#cosmos" class="magnetic" data-cursor="SYSTEM">Cosmos</a>
+    </nav>
+    <button type="button" class="nav-cta magnetic" id="navSummonBtn" data-cursor="INITIATE">
+      Summon
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- ======================================================================
+         LIVING HERO SECTION (100vh)
+         ====================================================================== -->
+    <section class="hero" id="hero">
+      <div class="hero-stage" id="heroStage">
+        <img
+          src="{% static 'hero-kronid.jpg' %}"
+          alt="KRONID Collective — Three chiaroscuro portraits emerging from obsidian darkness"
+          class="hero-image"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </div>
+
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-spotlight" id="heroSpotlight" aria-hidden="true"></div>
+
+      <!-- Three Interactive Portrait Hover Zones (Left: Poseidon, Center: Zeus, Right: Hades) -->
+      <div class="hero-zones">
+        <a
+          href="#realm-poseidon"
+          class="hero-zone"
+          data-realm="poseidon"
+          data-cursor="POSEIDON"
+          data-cursor-accent="poseidon"
+          aria-label="Explore Poseidon — Flow and Infrastructure"
+        ></a>
+        <a
+          href="#realm-zeus"
+          class="hero-zone"
+          data-realm="zeus"
+          data-cursor="ZEUS"
+          data-cursor-accent="zeus"
+          aria-label="Explore Zeus — Command and Architecture"
+        ></a>
+        <a
+          href="#realm-hades"
+          class="hero-zone"
+          data-realm="hades"
+          data-cursor="HADES"
+          data-cursor-accent="hades"
+          aria-label="Explore Hades — Depth and Foundation"
+        ></a>
+      </div>
+
+      <div class="hero-overlay">
+        <p class="hero-kicker" id="heroKicker">SOFTWARE ENGINEERING COLLECTIVE // EST. MMXXVI</p>
+        <h1 class="hero-title" id="heroTitle" aria-label="KRONID">KRONID</h1>
+        <p class="hero-tagline" id="heroTagline">Three Realms. One Unbreakable System.</p>
+
+        <div class="hero-bar">
+          <a href="#realm-poseidon" class="hero-realm-pill" data-realm="poseidon" data-cursor="EXPLORE" data-cursor-accent="poseidon">
+            <span class="pill-index">02 // THE SEA</span>
+            <span class="pill-name">POSEIDON</span>
+            <span class="pill-role">Flow &amp; Infrastructure</span>
+          </a>
+          <a href="#realm-zeus" class="hero-realm-pill" data-realm="zeus" data-cursor="EXPLORE" data-cursor-accent="zeus">
+            <span class="pill-index">01 // THE SKY</span>
+            <span class="pill-name">ZEUS</span>
+            <span class="pill-role">Command &amp; Architecture</span>
+          </a>
+          <a href="#realm-hades" class="hero-realm-pill" data-realm="hades" data-cursor="EXPLORE" data-cursor-accent="hades">
+            <span class="pill-index">03 // THE UNDERWORLD</span>
+            <span class="pill-name">HADES</span>
+            <span class="pill-role">Depth &amp; Foundation</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         NARRATIVE PRELUDE
+         ====================================================================== -->
+    <section class="realms-intro">
+      <div class="section-shell">
+        <div class="realms-intro-grid">
+          <div class="reveal-up">
+            <span class="section-eyebrow">THE TRIAD ARCHITECTURE</span>
+            <h2 class="section-heading">Division of the Cosmos.<br />Unity of Execution.</h2>
+          </div>
+          <p class="realms-intro-copy reveal-up">
+            Modern software fails at the seams—between strategy and infrastructure, between velocity and bedrock security. KRONID eliminates those seams by operating as three sovereign domains locked into a single fault-tolerant organism.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         REALM 01: ZEUS (THE SKY — COMMAND & ARCHITECTURE)
+         ====================================================================== -->
+    <section class="realm-section" id="realm-zeus" data-realm="zeus">
+      <div class="realm-profile-wrap" aria-hidden="true">
+        <img
+          src="{% static 'realm-zeus.jpg' %}"
+          alt=""
+          class="realm-profile-img realm-profile-img--zeus"
+          decoding="async"
+        />
+        <div class="realm-profile-tint"></div>
+      </div>
+      <canvas class="realm-canvas" id="canvas-zeus" aria-hidden="true"></canvas>
+      <div class="realm-vignette" aria-hidden="true"></div>
+
+      <div class="realm-inner">
+        <div class="realm-narrative reveal-up">
+          <div class="realm-index">
+            <span class="dot"></span>
+            <span>01 // SKY — COMMAND &amp; ARCHITECTURE</span>
+          </div>
+          <h2 class="realm-name">ZEUS</h2>
+          <p class="realm-subtitle">Technical Lead &amp; Chief System Architect</p>
+          <blockquote class="realm-quote">
+            “Order is not imposed after complexity arrives; it is inscribed into the very first interface.”
+          </blockquote>
+          <p class="realm-desc">
+            Governing the highest plane of the stack, Zeus translates ambiguous business ambition into crisp macro-architecture, domain boundaries, and execution choreography—ensuring every service answers to a coherent design language.
+          </p>
+        </div>
+
+        <aside class="realm-dossier reveal-up">
+          <div class="dossier-header">
+            <span>DOMAIN // 01-AETHER</span>
+            <span>ALTITUDE: APEX</span>
+          </div>
+          <div>
+            <div class="dossier-label">Primary Engineering Domains</div>
+            <ul class="domain-list">
+              <li>Macro-System Architecture &amp; DDD <span>01</span></li>
+              <li>Distributed Orchestration &amp; Control Planes <span>02</span></li>
+              <li>API Governance &amp; Protocol Design <span>03</span></li>
+              <li>Technical Strategy &amp; RFC Leadership <span>04</span></li>
+            </ul>
+          </div>
+          <div>
+            <div class="dossier-label">Core Stack</div>
+            <div class="stack-tags">
+              <span class="stack-tag">TypeScript</span>
+              <span class="stack-tag">Go</span>
+              <span class="stack-tag">Rust</span>
+              <span class="stack-tag">gRPC / GraphQL</span>
+              <span class="stack-tag">Event-Driven Systems</span>
+              <span class="stack-tag">OpenTelemetry</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         REALM 02: POSEIDON (THE SEA — FLOW & INFRASTRUCTURE)
+         ====================================================================== -->
+    <section class="realm-section" id="realm-poseidon" data-realm="poseidon">
+      <div class="realm-profile-wrap" aria-hidden="true">
+        <img
+          src="{% static 'realm-poseidon.jpg' %}"
+          alt=""
+          class="realm-profile-img realm-profile-img--poseidon"
+          decoding="async"
+        />
+        <div class="realm-profile-tint"></div>
+      </div>
+      <canvas class="realm-canvas" id="canvas-poseidon" aria-hidden="true"></canvas>
+      <div class="realm-vignette" aria-hidden="true"></div>
+
+      <div class="realm-inner">
+        <div class="realm-narrative reveal-up">
+          <div class="realm-index">
+            <span class="dot"></span>
+            <span>02 // SEA — FLOW &amp; INFRASTRUCTURE</span>
+          </div>
+          <h2 class="realm-name">POSEIDON</h2>
+          <p class="realm-subtitle">Infrastructure, Networking &amp; Data Dynamics</p>
+          <blockquote class="realm-quote">
+            “Throughput without control is a flood. True resilience bends under pressure and never fractures.”
+          </blockquote>
+          <p class="realm-desc">
+            Master of motion across distributed oceans of traffic. Poseidon engineers ultra-low-latency networks, self-healing clusters, and real-time streaming pipelines capable of absorbing violent load spikes with glass-calm equilibrium.
+          </p>
+        </div>
+
+        <aside class="realm-dossier reveal-up">
+          <div class="dossier-header">
+            <span>DOMAIN // 02-ABYSSAL</span>
+            <span>THROUGHPUT: UNBOUND</span>
+          </div>
+          <div>
+            <div class="dossier-label">Primary Engineering Domains</div>
+            <ul class="domain-list">
+              <li>Multi-Region Cloud &amp; Edge Networking <span>01</span></li>
+              <li>High-Throughput Data Pipelines &amp; Streaming <span>02</span></li>
+              <li>Zero-Downtime CI/CD &amp; Auto-Scaling <span>03</span></li>
+              <li>Chaos Engineering &amp; Traffic Shaping <span>04</span></li>
+            </ul>
+          </div>
+          <div>
+            <div class="dossier-label">Core Stack</div>
+            <div class="stack-tags">
+              <span class="stack-tag">Kubernetes</span>
+              <span class="stack-tag">Terraform</span>
+              <span class="stack-tag">Kafka / NATS</span>
+              <span class="stack-tag">Envoy / eBPF</span>
+              <span class="stack-tag">Cloudflare Edge</span>
+              <span class="stack-tag">Prometheus</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         REALM 03: HADES (THE UNDERWORLD — DEPTH & FOUNDATION)
+         ====================================================================== -->
+    <section class="realm-section" id="realm-hades" data-realm="hades">
+      <div class="realm-profile-wrap" aria-hidden="true">
+        <img
+          src="{% static 'realm-hades.jpg' %}"
+          alt=""
+          class="realm-profile-img realm-profile-img--hades"
+          decoding="async"
+        />
+        <div class="realm-profile-tint"></div>
+      </div>
+      <canvas class="realm-canvas" id="canvas-hades" aria-hidden="true"></canvas>
+      <div class="realm-vignette" aria-hidden="true"></div>
+
+      <div class="realm-inner">
+        <div class="realm-narrative reveal-up">
+          <div class="realm-index">
+            <span class="dot"></span>
+            <span>03 // UNDERWORLD — DEPTH &amp; FOUNDATION</span>
+          </div>
+          <h2 class="realm-name">HADES</h2>
+          <p class="realm-subtitle">Databases, Security, Testing &amp; Deep Reliability</p>
+          <blockquote class="realm-quote">
+            “What users never see is what keeps the entire edifice from collapsing into silence.”
+          </blockquote>
+          <p class="realm-desc">
+            Guardian of the unseen bedrock. Hades fortifies cryptographic boundaries, ACID persistence engines, and adversarial verification suites—ensuring every byte written survives hardware failure, intrusion, and time.
+          </p>
+        </div>
+
+        <aside class="realm-dossier reveal-up">
+          <div class="dossier-header">
+            <span>DOMAIN // 03-BEDROCK</span>
+            <span>INTEGRITY: ABSOLUTE</span>
+          </div>
+          <div>
+            <div class="dossier-label">Primary Engineering Domains</div>
+            <ul class="domain-list">
+              <li>Storage Internals &amp; Query Optimization <span>01</span></li>
+              <li>Zero-Trust Cryptography &amp; IAM Hardening <span>02</span></li>
+              <li>Property-Based &amp; Formal Verification <span>03</span></li>
+              <li>Disaster Recovery &amp; Immutable Auditing <span>04</span></li>
+            </ul>
+          </div>
+          <div>
+            <div class="dossier-label">Core Stack</div>
+            <div class="stack-tags">
+              <span class="stack-tag">PostgreSQL</span>
+              <span class="stack-tag">ClickHouse</span>
+              <span class="stack-tag">Redis / FoundationDB</span>
+              <span class="stack-tag">Zero-Trust / mTLS</span>
+              <span class="stack-tag">Playwright / k6</span>
+              <span class="stack-tag">Vault</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERACTIVE "UNIFIED COSMOS" ARCHITECTURE DIAGRAM
+         ====================================================================== -->
+    <section class="cosmos-section" id="cosmos">
+      <div class="section-shell">
+        <div class="cosmos-header">
+          <div class="reveal-up">
+            <span class="section-eyebrow">SYSTEM TOPOLOGY</span>
+            <h2 class="section-heading">The Unified Cosmos</h2>
+          </div>
+          <p class="cosmos-hint reveal-up">Hover or select any layer to inspect live inter-realm flow</p>
+        </div>
+
+        <div class="cosmos-grid reveal-up">
+          <div class="cosmos-stage" id="cosmosStage">
+            <canvas class="cosmos-packet-canvas" id="cosmosCanvas" aria-hidden="true"></canvas>
+
+            <button
+              type="button"
+              class="cosmos-layer is-selected"
+              data-layer="zeus"
+              data-cursor="INSPECT"
+              data-cursor-accent="zeus"
+            >
+              <span class="layer-badge">L3 // SKY</span>
+              <div>
+                <div class="layer-title">ZEUS — Orchestration &amp; Control Plane</div>
+                <div class="layer-sub">API Gateways · Service Contracts · Domain Routing</div>
+              </div>
+              <span class="layer-status">
+                <span class="layer-status-led"></span>
+                <span>COMMAND</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="cosmos-layer"
+              data-layer="poseidon"
+              data-cursor="INSPECT"
+              data-cursor-accent="poseidon"
+            >
+              <span class="layer-badge">L2 // SEA</span>
+              <div>
+                <div class="layer-title">POSEIDON — Network Mesh &amp; Data Streams</div>
+                <div class="layer-sub">Event Brokers · Edge Compute · Adaptive Load Balancing</div>
+              </div>
+              <span class="layer-status">
+                <span class="layer-status-led"></span>
+                <span>FLOWING</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="cosmos-layer"
+              data-layer="hades"
+              data-cursor="INSPECT"
+              data-cursor-accent="hades"
+            >
+              <span class="layer-badge">L1 // BEDROCK</span>
+              <div>
+                <div class="layer-title">HADES — Persistence, Security &amp; Verification</div>
+                <div class="layer-sub">Replicated Ledgers · mTLS Enclaves · Automated Audits</div>
+              </div>
+              <span class="layer-status">
+                <span class="layer-status-led"></span>
+                <span>LOCKED</span>
+              </span>
+            </button>
+          </div>
+
+          <aside class="cosmos-inspector" id="cosmosInspector" aria-live="polite">
+            <div>
+              <div class="inspector-kicker" id="inspKicker">LAYER 03 // ZEUS</div>
+              <h3 class="inspector-title" id="inspTitle">Command &amp; Orchestration</h3>
+              <p class="inspector-desc" id="inspDesc">
+                Directs every incoming request through strictly typed contracts and deterministic state machines, delegating transport to Poseidon and trusting Hades for immutable truth.
+              </p>
+            </div>
+
+            <div class="inspector-deps">
+              <div class="dep-row">
+                <span class="dep-label">Downstream Interface</span>
+                <span class="dep-value" id="inspDown">Dispatches backpressure-aware RPC &amp; event envelopes into Poseidon's mesh.</span>
+              </div>
+              <div class="dep-row">
+                <span class="dep-label">Bedrock Guarantee</span>
+                <span class="dep-value" id="inspUp">Every schema mutation is cryptographically signed and verified by Hades before commit.</span>
+              </div>
+            </div>
+
+            <div class="inspector-metrics">
+              <div>
+                <div class="metric-box-val" id="inspM1">&lt; 4.2ms</div>
+                <div class="metric-box-key" id="inspM1K">P99 Decision Latency</div>
+              </div>
+              <div>
+                <div class="metric-box-val" id="inspM2">100%</div>
+                <div class="metric-box-key" id="inspM2K">Contract Determinism</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SELECTED ENGINEERING CAPABILITIES / PHILOSOPHY BENTO GRID
+         ====================================================================== -->
+    <section class="philosophy-section" id="philosophy">
+      <div class="section-shell">
+        <div class="reveal-up">
+          <span class="section-eyebrow">DOCTRINE</span>
+          <h2 class="section-heading">Engineering Principles</h2>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-card--wide bento-reveal">
+            <div class="bento-index">01 // ARCHITECTURAL CLARITY</div>
+            <div>
+              <h3 class="bento-title">Zero Accidental Complexity</h3>
+              <p class="bento-copy">
+                We reject bloated microservice sprawl and resume-driven dependencies. Every abstraction must pay rent in performance, legibility, or fault isolation—resulting in systems a small team can reason about at 3 AM.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-card bento-card--narrow bento-reveal">
+            <div class="bento-index">02 // HIGH-VELOCITY FLOW</div>
+            <div>
+              <h3 class="bento-title">Relentless Throughput</h3>
+              <p class="bento-copy">
+                Sub-millisecond hot paths, lock-free pipelines, and edge-native delivery designed to scale from first launch to global concurrency without a rewrite.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-card bento-card--half bento-reveal">
+            <div class="bento-index">03 // ZERO-POINT RELIABILITY</div>
+            <div>
+              <h3 class="bento-title">Adversarial by Default</h3>
+              <p class="bento-copy">
+                We assume networks partition, disks corrupt, and credentials leak. Automated chaos drills, end-to-end encryption, and deterministic recovery turn worst-case incidents into non-events.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-card bento-card--half bento-reveal">
+            <div class="bento-index">04 // COLLECTIVE PRECISION</div>
+            <div>
+              <h3 class="bento-title">Three Seniors. Zero Layers.</h3>
+              <p class="bento-copy">
+                No account managers, no junior hand-offs, no translation loss. You speak directly with the three architects writing, deploying, and hardening your production system.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-card bento-card--full bento-reveal">
+            <div>
+              <div class="bento-index" style="margin-bottom: 0.75rem;">SYSTEM TELEMETRY // BENCHMARKS</div>
+              <h3 class="bento-title" style="margin-bottom: 0;">Built for Mission-Critical Production</h3>
+            </div>
+            <div class="bento-stat-row">
+              <div>
+                <div class="bento-stat-num">98.65%</div>
+                <div class="bento-stat-label">Target Availability</div>
+              </div>
+              <div>
+                <div class="bento-stat-num">&lt; 15ms</div>
+                <div class="bento-stat-label">Global Edge P95</div>
+              </div>
+              <div>
+                <div class="bento-stat-num">03</div>
+                <div class="bento-stat-label">Sovereign Principals</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MINIMALIST "SUMMON KRONID" FOOTER
+       ======================================================================== -->
+  <footer class="footer" id="contact">
+    <div class="footer-inner">
+      <span class="footer-eyebrow reveal-up">INITIATE TRANSMISSION</span>
+      <h2 class="footer-headline reveal-up">SUMMON KRONID</h2>
+      <p class="footer-sub reveal-up">
+        Accepting select high-stakes engagements in distributed systems, bespoke platforms, and mission-critical infrastructure.
+      </p>
+
+      <div class="summon-btn-wrap reveal-up">
+        <button type="button" class="summon-btn magnetic" id="openModalBtn" data-cursor="INITIATE">
+          <span>Open Project Brief</span>
+          <span>↗</span>
+        </button>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 KRONID COLLECTIVE</span>
+        <span class="status-live">
+          <span class="status-pulse"></span>
+          <span>ALL REALMS OPERATIONAL</span>
+        </span>
+        <span id="utcClock">UTC 00:00:00</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       GLASSMORPHIC PROJECT INQUIRY MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="inquiryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div>
+          <div class="dossier-label" style="margin-bottom: 0.35rem;">TRANSMISSION // ENCRYPTED</div>
+          <h3 class="modal-title" id="modalTitle">INITIATE BRIEF</h3>
+        </div>
+        <button type="button" class="modal-close magnetic" id="closeModalBtn" data-cursor="CLOSE">ESC [×]</button>
+      </div>
+
+      <form class="terminal-form" id="inquiryForm">
+        <div class="form-field">
+          <label for="clientName">01 // Identifier / Organization</label>
+          <input type="text" id="clientName" name="name" placeholder="Elena Vance — Aether Labs" required />
+        </div>
+
+        <div class="form-field">
+          <label for="clientEmail">02 // Return Channel (Email)</label>
+          <input type="email" id="clientEmail" name="email" placeholder="elena@aetherlabs.io" required />
+        </div>
+
+        <div class="form-field">
+          <label>03 // Primary Realms Engaged</label>
+          <div class="scope-pills">
+            <button type="button" class="scope-pill is-active" data-scope="zeus">Zeus · Arch</button>
+            <button type="button" class="scope-pill is-active" data-scope="poseidon">Poseidon · Infra</button>
+            <button type="button" class="scope-pill is-active" data-scope="hades">Hades · Security</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="clientBrief">04 // System Objective &amp; Timeline</label>
+          <textarea id="clientBrief" name="brief" rows="4" placeholder="Describe the architectural challenge, scale targets, or critical deadline..." required></textarea>
+        </div>
+
+        <button type="submit" class="modal-submit magnetic" data-cursor="SEND">
+          Transmit to All Three Realms
+        </button>
+      </form>
+
+      <div class="form-confirmation" id="formConfirmation">
+        <p>// TRANSMISSION RECEIVED — SIGNAL LOCKED</p>
+        <span>Zeus, Poseidon, and Hades have logged your dossier. Expect a direct architectural response within 24 hours.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT — CHOREOGRAPHY, PROCEDURAL CANVASES & INTERACTIONS
+       ======================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // KRONID background soundtrack — hidden, with no player controls.
+      const backgroundMusic = document.getElementById('backgroundMusic');
+      if (backgroundMusic) {
+        backgroundMusic.volume = 0.02;
+        let playbackRequested = false;
+
+        const removeMusicStartListeners = () => {
+          document.removeEventListener('pointerdown', tryStartBackgroundMusic);
+          document.removeEventListener('touchstart', tryStartBackgroundMusic);
+          document.removeEventListener('keydown', tryStartBackgroundMusic);
+        };
+
+        const tryStartBackgroundMusic = () => {
+          if (playbackRequested) return;
+          playbackRequested = true;
+
+          const playAttempt = backgroundMusic.play();
+          if (playAttempt && typeof playAttempt.then === 'function') {
+            playAttempt.then(() => {
+              removeMusicStartListeners();
+            }).catch(() => {
+              // Autoplay may be blocked until the visitor interacts with the page.
+              playbackRequested = false;
+            });
+          } else {
+            removeMusicStartListeners();
+          }
+        };
+
+        // Start immediately when the browser permits it; otherwise start on
+        // the visitor's first click, tap, or key press (including on the preloader).
+        document.addEventListener('pointerdown', tryStartBackgroundMusic, { passive: true });
+        document.addEventListener('touchstart', tryStartBackgroundMusic, { passive: true });
+        document.addEventListener('keydown', tryStartBackgroundMusic);
+        tryStartBackgroundMusic();
+      }
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      /* ----------------------------------------------------------------------
+1. LENIS SMOOTH SCROLL SYNCED WITH GSAP SCROLLTRIGGER
+         ---------------------------------------------------------------------- */
+      const lenis = new Lenis({
+        duration: 1.25,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.4
+      });
+
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+      lenis.stop();
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const id = anchor.getAttribute('href');
+          if (!id || id === '#') return;
+          const target = document.querySelector(id);
+          if (target) {
+            e.preventDefault();
+            lenis.scrollTo(target, { duration: 1.45 });
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+2. SPLIT HERO TITLE INTO CHARACTERS & RUN CINEMATIC PRELOADER
+         ---------------------------------------------------------------------- */
+      const heroTitle = document.getElementById('heroTitle');
+      const rawTitle = heroTitle.textContent.trim();
+      heroTitle.innerHTML = rawTitle
+        .split('')
+        .map((ch) => `<span class="char">${ch}</span>`)
+        .join('');
+
+      const preloader = document.getElementById('preloader');
+      const preloaderBar = document.getElementById('preloaderBar');
+      const preloaderPct = document.getElementById('preloaderPct');
+      const preloaderCoords = document.getElementById('preloaderCoords');
+      const preloaderWordmark = document.getElementById('preloaderWordmark');
+
+      const coordFrames = [
+        '37.9838° N // 23.7275° E',
+        '40.0886° N // 22.3586° E',
+        '36.1204° N // 25.4321° E',
+        '00.0000° X // 03 REALMS'
+      ];
+
+      const progressObj = { val: 0 };
+      const preloaderTl = gsap.timeline({
+        onComplete: () => {
+          preloader.style.display = 'none';
+          lenis.start();
+          ScrollTrigger.refresh();
+        }
+      });
+
+      preloaderTl
+        .to(preloaderWordmark, {
+          y: '0%',
+          letterSpacing: '0.26em',
+          textIndent: '0.26em',
+          duration: 1.15,
+          ease: 'power4.out'
+        }, 0.1)
+        .to(progressObj, {
+          val: 100,
+          duration: 1.55,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const p = Math.round(progressObj.val);
+            preloaderPct.textContent = `${String(p).padStart(2, '0')}%`;
+            preloaderBar.style.width = `${p}%`;
+            const idx = Math.min(coordFrames.length - 1, Math.floor((p / 100) * coordFrames.length));
+            preloaderCoords.textContent = coordFrames[idx];
+          }
+        }, 0.05)
+        .to('.preloader-content', {
+          opacity: 0,
+          y: -14,
+          duration: 0.4,
+          ease: 'power2.in'
+        }, 1.6)
+        .to('.preloader-curtain--top', {
+          yPercent: -100,
+          duration: 0.85,
+          ease: 'power4.inOut'
+        }, 1.75)
+        .to('.preloader-curtain--bottom', {
+          yPercent: 100,
+          duration: 0.85,
+          ease: 'power4.inOut'
+        }, 1.75)
+        .to('.hero-title .char', {
+          y: '0%',
+          opacity: 1,
+          duration: 1.1,
+          stagger: 0.065,
+          ease: 'power4.out'
+        }, 2.0)
+        .to(['#heroKicker', '#heroTagline'], {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          stagger: 0.15,
+          ease: 'power3.out'
+        }, 2.25);
+
+      /* ----------------------------------------------------------------------
+3. LIVING HERO — 3D PARALLAX, SPOTLIGHT & PORTRAIT HOVER ZONES
+         ---------------------------------------------------------------------- */
+      const hero = document.getElementById('hero');
+      const heroStage = document.getElementById('heroStage');
+      const heroSpotlight = document.getElementById('heroSpotlight');
+
+      if (!isTouchDevice) {
+        let targetRX = 0, targetRY = 0, targetTX = 0, targetTY = 0;
+        let currRX = 0, currRY = 0, currTX = 0, currTY = 0;
+
+        hero.addEventListener('mousemove', (e) => {
+          const rect = hero.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+
+          heroSpotlight.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          heroSpotlight.style.setProperty('--my', `${e.clientY - rect.top}px`);
+
+          targetRY = (x - 0.5) * 4.2;
+          targetRX = (0.5 - y) * 3.2;
+          targetTX = (0.5 - x) * 18;
+          targetTY = (0.5 - y) * 12;
+        });
+
+        hero.addEventListener('mouseleave', () => {
+          targetRX = targetRY = targetTX = targetTY = 0;
+        });
+
+        const animateHeroParallax = () => {
+          currRX += (targetRX - currRX) * 0.06;
+          currRY += (targetRY - currRY) * 0.06;
+          currTX += (targetTX - currTX) * 0.06;
+          currTY += (targetTY - currTY) * 0.06;
+          heroStage.style.transform = `translate3d(${currTX * 0.5}px, ${currTY * 0.5}px, 0) rotateX(${currRX * 0.6}deg) rotateY(${currRY * 0.6}deg) scale(1.02)`;
+          requestAnimationFrame(animateHeroParallax);
+        };
+        animateHeroParallax();
+      }
+
+      const heroZones = document.querySelectorAll('.hero-zone');
+      const heroPills = document.querySelectorAll('.hero-realm-pill');
+
+      heroZones.forEach((zone) => {
+        const realm = zone.dataset.realm;
+        zone.addEventListener('mouseenter', () => {
+          heroPills.forEach((p) => p.classList.toggle('is-highlighted', p.dataset.realm === realm));
+        });
+        zone.addEventListener('mouseleave', () => {
+          heroPills.forEach((p) => p.classList.remove('is-highlighted'));
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+4. MAGNETIC CUSTOM CURSOR
+         ---------------------------------------------------------------------- */
+      if (!isTouchDevice) {
+        const dot = document.getElementById('cursorDot');
+        const ring = document.getElementById('cursorRing');
+        const label = document.getElementById('cursorLabel');
+
+        let mouseX = -100, mouseY = -100;
+        let ringX = -100, ringY = -100;
+
+        window.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+        });
+
+        const renderCursor = () => {
+          ringX += (mouseX - ringX) * 0.16;
+          ringY += (mouseY - ringY) * 0.16;
+          ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+          requestAnimationFrame(renderCursor);
+        };
+        renderCursor();
+
+        document.querySelectorAll('[data-cursor]').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            label.textContent = el.dataset.cursor || '';
+            ring.classList.add('is-active');
+            if (el.dataset.cursorAccent) {
+              ring.setAttribute('data-accent', el.dataset.cursorAccent);
+            } else {
+              ring.removeAttribute('data-accent');
+            }
+          });
+          el.addEventListener('mouseleave', () => {
+            ring.classList.remove('is-active');
+            ring.removeAttribute('data-accent');
+          });
+        });
+
+        document.querySelectorAll('.magnetic').forEach((el) => {
+          el.addEventListener('mousemove', (e) => {
+            const rect = el.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.24;
+            const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.24;
+            gsap.to(el, { x: dx, y: dy, duration: 0.35, ease: 'power3.out' });
+          });
+          el.addEventListener('mouseleave', () => {
+            gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)' });
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+5. GSAP SCROLL REVEALS & REALM PORTRAIT PARALLAX
+         ---------------------------------------------------------------------- */
+      gsap.utils.toArray('.reveal-up').forEach((el) => {
+        gsap.from(el, {
+          y: 42,
+          opacity: 0,
+          duration: 1.05,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 86%',
+            once: true
+          }
+        });
+      });
+
+      gsap.from('.bento-reveal', {
+        y: 36,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.bento-grid',
+          start: 'top 82%',
+          once: true
+        }
+      });
+
+      gsap.utils.toArray('.realm-profile-img').forEach((img) => {
+        gsap.to(img, {
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: img.closest('.realm-section'),
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+6. PROCEDURAL HTML5 CANVAS ENGINES (PAUSED OFF-SCREEN VIA IO)
+         ---------------------------------------------------------------------- */
+      const canvasControllers = [];
+
+      function registerCanvas(canvasId, initFn) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const state = {
+          canvas,
+          ctx,
+          w: 0,
+          h: 0,
+          mouse: { x: 0.5, y: 0.5, active: false },
+          running: false,
+          rafId: null
+        };
+
+        const resize = () => {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          state.w = rect.width;
+          state.h = rect.height;
+          canvas.width = Math.max(1, Math.floor(state.w * dpr));
+          canvas.height = Math.max(1, Math.floor(state.h * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        canvas.parentElement.addEventListener('mousemove', (e) => {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          state.mouse.x = (e.clientX - rect.left) / rect.width;
+          state.mouse.y = (e.clientY - rect.top) / rect.height;
+          state.mouse.active = true;
+        });
+
+        canvas.parentElement.addEventListener('mouseleave', () => {
+          state.mouse.active = false;
+        });
+
+        const drawFrame = initFn(state);
+
+        const loop = (t) => {
+          if (!state.running) return;
+          drawFrame(t * 0.001);
+          state.rafId = requestAnimationFrame(loop);
+        };
+
+        state.start = () => {
+          if (state.running) return;
+          state.running = true;
+          state.rafId = requestAnimationFrame(loop);
+        };
+
+        state.stop = () => {
+          state.running = false;
+          if (state.rafId) cancelAnimationFrame(state.rafId);
+        };
+
+        canvasControllers.push(state);
+      }
+
+      // 6A. ZEUS
+      registerCanvas('canvas-zeus', (s) => {
+        const count = 46;
+        const nodes = Array.from({ length: count }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          vx: (Math.random() - 0.5) * 0.00018,
+          vy: (Math.random() - 0.5) * 0.00018,
+          pulse: Math.random() * Math.PI * 2
+        }));
+        let flash = { alpha: 0, a: 0, b: 1, next: 2.5 };
+
+        return (t) => {
+          const { ctx, w, h, mouse } = s;
+          ctx.clearRect(0, 0, w, h);
+
+          for (const n of nodes) {
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0 || n.x > 1) n.vx *= -1;
+            if (n.y < 0 || n.y > 1) n.vy *= -1;
+          }
+
+          if (t > flash.next) {
+            flash.a = Math.floor(Math.random() * count);
+            flash.b = (flash.a + 1 + Math.floor(Math.random() * 5)) % count;
+            flash.alpha = 0.85;
+            flash.next = t + 3.2 + Math.random() * 4.5;
+          }
+          if (flash.alpha > 0.01) flash.alpha *= 0.91;
+
+          for (let i = 0; i < count; i++) {
+            const p1x = nodes[i].x * w;
+            const p1y = nodes[i].y * h;
+
+            for (let j = i + 1; j < count; j++) {
+              const p2x = nodes[j].x * w;
+              const p2y = nodes[j].y * h;
+              const dist = Math.hypot(p1x - p2x, p1y - p2y);
+              const maxD = Math.min(w, h) * 0.24;
+
+              if (dist < maxD) {
+                const alpha = (1 - dist / maxD) * 0.14;
+                ctx.strokeStyle = `rgba(226, 199, 146, ${alpha})`;
+                ctx.lineWidth = 0.7;
+                ctx.beginPath();
+                ctx.moveTo(p1x, p1y);
+                ctx.lineTo(p2x, p2y);
+                ctx.stroke();
+              }
+            }
+
+            if (mouse.active) {
+              const mx = mouse.x * w;
+              const my = mouse.y * h;
+              const md = Math.hypot(p1x - mx, p1y - my);
+              if (md < 220) {
+                ctx.strokeStyle = `rgba(226, 199, 146, ${(1 - md / 220) * 0.28})`;
+                ctx.lineWidth = 0.85;
+                ctx.beginPath();
+                ctx.moveTo(p1x, p1y);
+                ctx.lineTo(mx, my);
+                ctx.stroke();
+              }
+            }
+
+            const glow = 0.25 + 0.25 * Math.sin(t * 1.4 + nodes[i].pulse);
+            ctx.fillStyle = `rgba(244, 244, 246, ${glow})`;
+            ctx.beginPath();
+            ctx.arc(p1x, p1y, 1.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (flash.alpha > 0.02) {
+            const na = nodes[flash.a];
+            const nb = nodes[flash.b];
+            const x1 = na.x * w, y1 = na.y * h;
+            const x2 = nb.x * w, y2 = nb.y * h;
+            const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * 18;
+            const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * 18;
+
+            ctx.strokeStyle = `rgba(226, 199, 146, ${flash.alpha * 0.65})`;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(midX, midY);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+        };
+      });
+
+      // 6B. POSEIDON
+      registerCanvas('canvas-poseidon', (s) => {
+        const particles = Array.from({ length: 42 }, () => ({
+          x: Math.random(),
+          y: 0.25 + Math.random() * 0.6,
+          speed: 0.0005 + Math.random() * 0.0009,
+          size: 0.8 + Math.random() * 1.4
+        }));
+
+        return (t) => {
+          const { ctx, w, h, mouse } = s;
+          ctx.clearRect(0, 0, w, h);
+
+          const lines = 11;
+          const ampBoost = mouse.active ? (0.5 - mouse.y) * 34 : 0;
+
+          for (let l = 0; l < lines; l++) {
+            const norm = l / (lines - 1);
+            const baseY = h * (0.24 + norm * 0.62);
+            const alpha = 0.05 + Math.sin(norm * Math.PI) * 0.14;
+
+            ctx.strokeStyle = `rgba(100, 181, 246, ${alpha})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+
+            for (let x = 0; x <= w; x += 18) {
+              const nx = x / w;
+              const wave1 = Math.sin(nx * 4.5 + t * 0.55 + l * 0.45) * (20 + ampBoost * 0.4);
+              const wave2 = Math.cos(nx * 8.2 - t * 0.35 + l * 0.3) * 9;
+              const mouseDist = mouse.active ? Math.exp(-Math.pow((nx - mouse.x) * 4.2, 2)) * ampBoost : 0;
+              const y = baseY + wave1 + wave2 + mouseDist;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+
+          for (const p of particles) {
+            p.x += p.speed;
+            if (p.x > 1.05) p.x = -0.05;
+            const px = p.x * w;
+            const py = p.y * h + Math.sin(p.x * 5 + t * 0.8) * 16;
+            ctx.fillStyle = 'rgba(100, 181, 246, 0.32)';
+            ctx.beginPath();
+            ctx.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        };
+      });
+
+      // 6C. HADES
+      registerCanvas('canvas-hades', (s) => {
+        const embers = Array.from({ length: 58 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          vy: 0.00022 + Math.random() * 0.00055,
+          drift: Math.random() * Math.PI * 2,
+          depth: 0.3 + Math.random() * 0.7,
+          hot: Math.random() > 0.62
+        }));
+
+        return (t) => {
+          const { ctx, w, h, mouse } = s;
+          ctx.clearRect(0, 0, w, h);
+
+          const fog = ctx.createRadialGradient(w * 0.55, h * 1.05, 10, w * 0.55, h * 1.05, h * 0.75);
+          fog.addColorStop(0, 'rgba(184, 74, 74, 0.11)');
+          fog.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = fog;
+          ctx.fillRect(0, 0, w, h);
+
+          for (const e of embers) {
+            e.y -= e.vy * e.depth;
+            if (e.y < -0.05) {
+              e.y = 1.05;
+              e.x = Math.random();
+            }
+
+            const sway = Math.sin(t * 0.6 + e.drift) * 18 * e.depth;
+            const mousePush = mouse.active ? (mouse.x - 0.5) * 24 * e.depth : 0;
+            const px = e.x * w + sway + mousePush;
+            const py = e.y * h;
+            const r = (1.1 + e.depth * 2.1);
+
+            const fade = Math.sin(Math.max(0, Math.min(1, e.y)) * Math.PI);
+            if (e.hot) {
+              ctx.fillStyle = `rgba(184, 74, 74, ${0.42 * fade * e.depth})`;
+            } else {
+              ctx.fillStyle = `rgba(160, 155, 162, ${0.22 * fade * e.depth})`;
+            }
+
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        };
+      });
+
+      /* ----------------------------------------------------------------------
+7. INTERACTIVE "UNIFIED COSMOS" ARCHITECTURE DIAGRAM & PACKET FLOW
+         ---------------------------------------------------------------------- */
+      const cosmosSpecs = {
+        zeus: {
+          kicker: 'LAYER 03 // ZEUS',
+          color: '#E2C792',
+          title: 'Command & Orchestration',
+          desc: 'Directs every incoming request through strictly typed contracts and deterministic state machines, delegating transport to Poseidon and trusting Hades for immutable truth.',
+          down: 'Dispatches backpressure-aware RPC & event envelopes into Poseidon’s mesh.',
+          up: 'Every schema mutation is cryptographically signed and verified by Hades before commit.',
+          m1: '< 4.2ms',
+          m1k: 'P99 Decision Latency',
+          m2: '100%',
+          m2k: 'Contract Determinism'
+        },
+        poseidon: {
+          kicker: 'LAYER 02 // POSEIDON',
+          color: '#64B5F6',
+          title: 'Network Mesh & Data Streams',
+          desc: 'Channels relentless real-time traffic across multi-region clusters, absorbing burst loads through adaptive rate-limiting, zero-copy queues, and self-healing edge routing.',
+          down: 'Streams ordered, deduplicated write-batches straight into Hades’s storage engines.',
+          up: 'Reports live telemetry and saturation signals upward to Zeus for dynamic orchestration.',
+          m1: '1.2M/s',
+          m1k: 'Sustained Event Flow',
+          m2: '0.00%',
+          m2k: 'Dropped Packets'
+        },
+        hades: {
+          kicker: 'LAYER 01 // HADES',
+          color: '#B84A4A',
+          title: 'Persistence, Security & Audits',
+          desc: 'Anchors the entire cosmos in ACID-compliant storage, zero-trust mTLS enclaves, and continuous formal verification—guaranteeing absolute integrity under adversarial load.',
+          down: 'Maintains multi-zone synchronous replicas with immutable cryptographic audit logs.',
+          up: 'Serves sub-millisecond indexed reads and verified proofs back through Poseidon to Zeus.',
+          m1: 'RPO = 0',
+          m1k: 'Zero Data Loss',
+          m2: 'mTLS 1.3',
+          m2k: 'Enclave Hardening'
+        }
+      };
+
+      let activeCosmosLayer = 'zeus';
+      const cosmosLayers = document.querySelectorAll('.cosmos-layer');
+      const inspKicker = document.getElementById('inspKicker');
+      const inspTitle = document.getElementById('inspTitle');
+      const inspDesc = document.getElementById('inspDesc');
+      const inspDown = document.getElementById('inspDown');
+      const inspUp = document.getElementById('inspUp');
+      const inspM1 = document.getElementById('inspM1');
+      const inspM1K = document.getElementById('inspM1K');
+      const inspM2 = document.getElementById('inspM2');
+      const inspM2K = document.getElementById('inspM2K');
+
+      function selectCosmosLayer(key) {
+        activeCosmosLayer = key;
+        cosmosLayers.forEach((el) => el.classList.toggle('is-selected', el.dataset.layer === key));
+        const d = cosmosSpecs[key];
+        inspKicker.textContent = d.kicker;
+        inspKicker.style.color = d.color;
+        inspTitle.textContent = d.title;
+        inspDesc.textContent = d.desc;
+        inspDown.textContent = d.down;
+        inspUp.textContent = d.up;
+        inspM1.textContent = d.m1;
+        inspM1K.textContent = d.m1k;
+        inspM2.textContent = d.m2;
+        inspM2K.textContent = d.m2k;
+      }
+
+      cosmosLayers.forEach((el) => {
+        el.addEventListener('mouseenter', () => selectCosmosLayer(el.dataset.layer));
+        el.addEventListener('click', () => selectCosmosLayer(el.dataset.layer));
+      });
+
+      registerCanvas('cosmosCanvas', (s) => {
+        const lanes = [0.22, 0.5, 0.78];
+        const packets = Array.from({ length: 18 }, (_, i) => ({
+          lane: lanes[i % 3],
+          y: Math.random(),
+          dir: i % 2 === 0 ? 1 : -1,
+          speed: 0.0022 + Math.random() * 0.0025
+        }));
+
+        const colorMap = {
+          zeus: '226, 199, 146',
+          poseidon: '100, 181, 246',
+          hades: '184, 74, 74'
+        };
+
+        return () => {
+          const { ctx, w, h } = s;
+          ctx.clearRect(0, 0, w, h);
+          const rgb = colorMap[activeCosmosLayer] || '244, 244, 246';
+
+          for (const lx of lanes) {
+            const x = lx * w;
+            ctx.strokeStyle = `rgba(${rgb}, 0.14)`;
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 6]);
+            ctx.beginPath();
+            ctx.moveTo(x, h * 0.12);
+            ctx.lineTo(x, h * 0.88);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+
+          for (const p of packets) {
+            p.y += p.speed * p.dir;
+            if (p.y > 0.9) p.y = 0.1;
+            if (p.y < 0.1) p.y = 0.9;
+
+            const px = p.lane * w;
+            const py = p.y * h;
+
+            const grad = ctx.createLinearGradient(px, py - 18 * p.dir, px, py);
+            grad.addColorStop(0, `rgba(${rgb}, 0)`);
+            grad.addColorStop(1, `rgba(${rgb}, 0.85)`);
+
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(px, py - 18 * p.dir);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(${rgb}, 1)`;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        };
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const ctrl = canvasControllers.find((c) => c.canvas === entry.target);
+            if (!ctrl) return;
+            if (entry.isIntersecting) ctrl.start();
+            else ctrl.stop();
+          });
+        },
+        { rootMargin: '120px 0px' }
+      );
+
+      canvasControllers.forEach((c) => observer.observe(c.canvas));
+
+      /* ----------------------------------------------------------------------
+8. LIVE UTC CLOCK & GLASSMORPHIC INQUIRY MODAL
+         ---------------------------------------------------------------------- */
+      const utcClock = document.getElementById('utcClock');
+      function updateUTC() {
+        const now = new Date();
+        const hh = String(now.getUTCHours()).padStart(2, '0');
+        const mm = String(now.getUTCMinutes()).padStart(2, '0');
+        const ss = String(now.getUTCSeconds()).padStart(2, '0');
+        utcClock.textContent = `UTC ${hh}:${mm}:${ss}`;
+      }
+      updateUTC();
+      setInterval(updateUTC, 1000);
+
+      const modal = document.getElementById('inquiryModal');
+      const openBtns = [document.getElementById('openModalBtn'), document.getElementById('navSummonBtn')];
+      const closeBtn = document.getElementById('closeModalBtn');
+      const inquiryForm = document.getElementById('inquiryForm');
+      const formConfirmation = document.getElementById('formConfirmation');
+
+      function openModal() {
+        modal.classList.add('is-open');
+        lenis.stop();
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open');
+        lenis.start();
+      }
+
+      openBtns.forEach((b) => b && b.addEventListener('click', openModal));
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+      });
+
+      document.querySelectorAll('.scope-pill').forEach((pill) => {
+        pill.addEventListener('click', () => pill.classList.toggle('is-active'));
+      });
+
+      inquiryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        inquiryForm.style.display = 'none';
+        formConfirmation.classList.add('is-visible');
+      });
+    });
+  </script>
+</body>
+</html>
