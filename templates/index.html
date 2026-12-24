@@ -435,6 +435,14 @@
       justify-content: center;
     }
 
+    .hero-picture {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .hero-image {
       width: 100%;
       height: 100%;
@@ -660,47 +668,40 @@
       }
     }
 
-    /* Mobile & Portrait Tablet Responsive Hero */
+    /* Mobile & Portrait Tablet — Dedicated Portrait Hero Image */
     @media (max-width: 860px) {
       .hero {
         height: auto;
         min-height: 100svh;
         min-height: 100dvh;
-        justify-content: space-between;
-        padding-top: 4.5rem;
+        justify-content: flex-end;
+        padding-top: clamp(15rem, 42svh, 24rem);
         padding-bottom: 1.5rem;
-        overflow: visible;
-        overflow-x: clip;
+        overflow: hidden;
       }
 
       .hero-stage {
-        position: relative;
-        inset: auto;
+        position: absolute;
+        inset: 0;
         width: 100%;
-        height: auto;
-        flex: 1 1 auto;
-        min-height: 200px;
-        max-height: 44svh;
-        margin: 0.25rem 0 0.75rem;
+        height: 100%;
         transform: none !important;
       }
 
       .hero-image {
         width: 100%;
-        height: auto;
-        max-height: 44svh;
-        object-fit: contain;
-        object-position: center center;
-        -webkit-mask-image:
-          radial-gradient(ellipse 96% 90% at 50% 48%, #000 72%, rgba(0, 0, 0, 0.65) 90%, transparent 100%),
-          linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, #000 10%, #000 78%, transparent 100%);
-        mask-image:
-          radial-gradient(ellipse 96% 90% at 50% 48%, #000 72%, rgba(0, 0, 0, 0.65) 90%, transparent 100%),
-          linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, #000 10%, #000 78%, transparent 100%);
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, #000 12%, #000 58%, transparent 94%);
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, #000 12%, #000 58%, transparent 94%);
+        -webkit-mask-composite: source-over;
+        mask-composite: add;
       }
 
       .hero-vignette {
-        background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.85) 100%);
+        background:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.25) 48%, rgba(0, 0, 0, 0.88) 72%, #000000 100%);
       }
 
       .hero-zones {
@@ -743,7 +744,7 @@
         align-items: center;
         justify-content: space-between;
         text-align: left;
-        opacity: 0.85;
+        opacity: 0.88;
         border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         padding: 0.5rem 0;
       }
@@ -856,6 +857,12 @@
       overflow: hidden;
     }
 
+    .realm-picture {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     .realm-profile-img {
       width: 100%;
       height: 100%;
@@ -866,6 +873,7 @@
       transform-origin: left center;
       user-select: none;
       will-change: transform;
+      display: block;
       -webkit-mask-image:
         linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 50%, transparent 95%),
         linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
@@ -895,10 +903,21 @@
       background: radial-gradient(circle at 20% 45%, var(--accent-hades), transparent 68%);
     }
 
-    @media (max-width: 768px) {
+    /* Dedicated Portrait Realm Images on Mobile */
+    @media (max-width: 860px) {
       .realm-profile-wrap {
-        width: 75vw;
-        opacity: 0.45;
+        width: 100%;
+        height: 100%;
+        opacity: 0.42;
+      }
+
+      .realm-profile-img {
+        object-position: center top;
+        transform-origin: center top;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 14%, rgba(0, 0, 0, 0.55) 62%, transparent 96%);
+        mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 14%, rgba(0, 0, 0, 0.55) 62%, transparent 96%);
+        -webkit-mask-composite: source-over;
+        mask-composite: add;
       }
     }
 
@@ -1832,13 +1851,16 @@
          ====================================================================== -->
     <section class="hero" id="hero">
       <div class="hero-stage" id="heroStage">
-        <img
-          src="{% static 'hero-kronid.jpg' %}"
-          alt="KRONID Collective — Three chiaroscuro portraits emerging from obsidian darkness"
-          class="hero-image"
-          decoding="async"
-          fetchpriority="high"
-        />
+        <picture class="hero-picture">
+          <source media="(max-width: 860px)" srcset="{% static 'hero-kronid-mobile.jpg' %}" />
+          <img
+            src="{% static 'hero-kronid.jpg' %}"
+            alt="KRONID Collective — Three chiaroscuro portraits emerging from obsidian darkness"
+            class="hero-image"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </picture>
       </div>
 
       <div class="hero-vignette" aria-hidden="true"></div>
@@ -1919,12 +1941,15 @@
          ====================================================================== -->
     <section class="realm-section" id="realm-zeus" data-realm="zeus">
       <div class="realm-profile-wrap" aria-hidden="true">
-        <img
-          src="{% static 'realm-zeus.jpg' %}"
-          alt=""
-          class="realm-profile-img realm-profile-img--zeus"
-          decoding="async"
-        />
+        <picture class="realm-picture">
+          <source media="(max-width: 860px)" srcset="{% static 'realm-zeus-mobile.jpg' %}" />
+          <img
+            src="{% static 'realm-zeus.jpg' %}"
+            alt=""
+            class="realm-profile-img realm-profile-img--zeus"
+            decoding="async"
+          />
+        </picture>
         <div class="realm-profile-tint"></div>
       </div>
       <canvas class="realm-canvas" id="canvas-zeus" aria-hidden="true"></canvas>
@@ -1980,12 +2005,15 @@
          ====================================================================== -->
     <section class="realm-section" id="realm-poseidon" data-realm="poseidon">
       <div class="realm-profile-wrap" aria-hidden="true">
-        <img
-          src="{% static 'realm-poseidon.jpg' %}"
-          alt=""
-          class="realm-profile-img realm-profile-img--poseidon"
-          decoding="async"
-        />
+        <picture class="realm-picture">
+          <source media="(max-width: 860px)" srcset="{% static 'realm-poseidon-mobile.jpg' %}" />
+          <img
+            src="{% static 'realm-poseidon.jpg' %}"
+            alt=""
+            class="realm-profile-img realm-profile-img--poseidon"
+            decoding="async"
+          />
+        </picture>
         <div class="realm-profile-tint"></div>
       </div>
       <canvas class="realm-canvas" id="canvas-poseidon" aria-hidden="true"></canvas>
@@ -2041,12 +2069,15 @@
          ====================================================================== -->
     <section class="realm-section" id="realm-hades" data-realm="hades">
       <div class="realm-profile-wrap" aria-hidden="true">
-        <img
-          src="{% static 'realm-hades.jpg' %}"
-          alt=""
-          class="realm-profile-img realm-profile-img--hades"
-          decoding="async"
-        />
+        <picture class="realm-picture">
+          <source media="(max-width: 860px)" srcset="{% static 'realm-hades-mobile.jpg' %}" />
+          <img
+            src="{% static 'realm-hades.jpg' %}"
+            alt=""
+            class="realm-profile-img realm-profile-img--hades"
+            decoding="async"
+          />
+        </picture>
         <div class="realm-profile-tint"></div>
       </div>
       <canvas class="realm-canvas" id="canvas-hades" aria-hidden="true"></canvas>
