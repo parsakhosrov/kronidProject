@@ -682,9 +682,10 @@
 
       .hero-stage {
         position: absolute;
-        inset: 0;
+        top: -16svh;
+        left: 0;
         width: 100%;
-        height: 100%;
+        height: 116svh;
         transform: none !important;
       }
 
@@ -692,9 +693,9 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: center top;
-        -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, #000 12%, #000 58%, transparent 94%);
-        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, #000 12%, #000 58%, transparent 94%);
+        object-position: center 22%;
+        -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, #000 18%, #000 62%, transparent 90%);
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, #000 18%, #000 62%, transparent 90%);
         -webkit-mask-composite: source-over;
         mask-composite: add;
       }
@@ -906,16 +907,17 @@
     /* Dedicated Portrait Realm Images on Mobile */
     @media (max-width: 860px) {
       .realm-profile-wrap {
+        top: -14%;
         width: 100%;
-        height: 100%;
-        opacity: 0.42;
+        height: 114%;
+        opacity: 0.45;
       }
 
       .realm-profile-img {
-        object-position: center top;
+        object-position: center 20%;
         transform-origin: center top;
-        -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 14%, rgba(0, 0, 0, 0.55) 62%, transparent 96%);
-        mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 14%, rgba(0, 0, 0, 0.55) 62%, transparent 96%);
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 18%, rgba(0, 0, 0, 0.55) 64%, transparent 94%);
+        mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 18%, rgba(0, 0, 0, 0.55) 64%, transparent 94%);
         -webkit-mask-composite: source-over;
         mask-composite: add;
       }
